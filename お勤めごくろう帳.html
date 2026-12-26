@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お勤めごくろう帳</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: #FAF9F5;
+  color: #354B37;
+  font-family: sans-serif;
+}
+
+.app {
+  max-width: 600px;
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #D8D3C6;
+  border-radius: 12px;
+  background: #FAF9F5;
+}
+
+.header {
+  text-align: center;
+  padding: 2px 0 6px;
+  border-bottom: 2px solid #78866A;
+}
+
+h1 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: #77715F;
+  margin-top: 1px;
+}
+
+.summary {
+  background: #EAECE4;
+  padding: 14px 12px;
+  border-radius: 8px;
+  margin: 10px 0 10px;
+  text-align: center;
+}
+
+.summary-main-label {
+  font-size: 12px;
+  color: #56634B;
+}
+
+.summary-main-value {
+  font-size: clamp(27px, 8vw, 34px);
+  font-weight: bold;
+  margin-top: 5px;
+  margin-bottom: -2px;
+  color: #354B37;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-bottom {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 1fr;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid #C9CFC1;
+}
+
+.summary-item {
+  min-width: 0;
+  padding: 0 3px;
+}
+
+.summary-item + .summary-item {
+  border-left: 1px solid #C9CFC1;
+}
+
+.summary-item-label {
+  font-size: 11px;
+  color: #56634B;
+  white-space: nowrap;
+}
+
+.summary-item-value {
+  font-size: clamp(14px, 4vw, 17px);
+  font-weight: bold;
+  margin-top: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0 4px;
+}
+
+.month-title {
+  font-weight: bold;
+  font-size: 17px;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.nav-btn {
+  background: white;
+  border: 1px solid #C9C4B5;
+  border-radius: 7px;
+  padding: 7px 12px;
+  color: #55594F;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 3px;
+  row-gap: 4px;
+  margin-bottom: 12px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 1px 0 1px;
+  color: #55594F;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  height: 58px;
+  border: 1px solid #E2DED3;
+  border-radius: 6px;
+  background: white;
+  padding: 4px 1px;
+  text-align: center;
+  color: #4D5048;
+  overflow: hidden;
+}
+
+.day.selected {
+  background: #DCE3D5;
+  border: 1px solid #667B5A;
+}
+
+.day.leave {
+  background: #F0E9DD;
+  border-color: #C9B99E;
+}
+
+.day.empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.day-number {
+  height: 16px;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 16px;
+  margin-bottom: 4px;
+}
+
+.day-time {
+  height: 12px;
+  font-size: 6px;
+  line-height: 12px;
+  white-space: nowrap;
+  letter-spacing: -0.4px;
+  color: #55594F;
+}
+
+.day-time:last-child {
+  margin-bottom: 3px;
+}
+
+.day.leave .day-time {
+  color: #8A765A;
+  font-weight: bold;
+}
+
+.separator {
+  height: 1px;
+  background: #C9C4B5;
+  margin: 4px 0 12px;
+}
+
+.setting-title {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.tab {
+  padding: 4px 10px;
+  border: 1px solid #C9C4B5;
+  background: white;
+  border-radius: 7px;
+  color: #55594F;
+  font-size: 13px;
+}
+
+.tab.active {
+  background: #667B5A;
+  color: white;
+  border-color: #667B5A;
+}
+
+.tab:disabled {
+  background: #E7E6E1;
+  color: #A3A39C;
+  border-color: #D8D6CE;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #55594F;
+  margin-bottom: 9px;
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.time-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 4px;
+  border: 1px solid #C9C4B5;
+  background: white;
+  color: #55594F;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.time-btn.active {
+  background: #667B5A;
+  color: white;
+  border-color: #667B5A;
+}
+
+.time-btn:disabled {
+  background: #E7E6E1;
+  color: #A3A39C;
+  border-color: #D8D6CE;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.time-section {
+  margin-bottom: 12px;
+}
+
+/* 参考コードに合わせ、自然な高さで表示 */
+#timeArea {
+  min-height: 0;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding-bottom: 0;
+}
+
+.leave-btn {
+  width: 104px;
+  height: 32px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #C9B99E;
+  background: #F5EFE5;
+  border-radius: 7px;
+  color: #806B4D;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.leave-btn.active {
+  background: #F5EFE5;
+  border-color: #C9B99E;
+  color: #806B4D;
+}
+
+.clear-area {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.clear-btn {
+  height: 32px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #C9C4B5;
+  background: white;
+  border-radius: 7px;
+  color: #55594F;
+  font-size: 12px;
+}
+
+.clear-btn:disabled {
+  opacity: 0.4;
+}
+
+.settings {
+  margin-top: 12px;
+  border-top: 1px solid #C9C4B5;
+  padding-top: 10px;
+padding-bottom: 0px;
+}
+
+.settings summary {
+  list-style: none;
+  position: relative;
+  padding: 3px 25px 3px 0;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings summary::after {
+  content: "＋";
+  position: absolute;
+  right: 3px;
+  top: 0;
+  font-size: 18px;
+  font-weight: normal;
+  color: #667B5A;
+}
+
+.settings[open] summary::after {
+  content: "－";
+}
+
+.settings-content {
+  padding-top: 10px;
+}
+
+.setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 105px 22px;
+  align-items: center;
+  column-gap: 2px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.leave-wage-row {
+  margin-bottom: 6px;
+  align-items: flex-start;
+}
+
+.leave-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 34px;
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-note {
+  font-size: 11px;
+  color: #777B70;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.setting-row label {
+  flex: 1;
+}
+
+.setting-input-area {
+  display: contents;
+}
+
+.setting-input {
+  width: 105px;
+  padding: 8px 7px;
+  border: 1px solid #C9C4B5;
+  border-radius: 6px;
+  background: white;
+  color: #354B37;
+  font-size: 14px;
+  text-align: right;
+}
+
+.setting-unit {
+  width: 22px;
+  font-size: 12px;
+  color: #55594F;
+  text-align: center;
+  align-self: center;
+}
+
+@media (max-width: 380px) {
+  .app { padding: 11px; }
+  .time-grid { gap: 6px; }
+  .day { height: 56px; }
+  .day-time { font-size: 10px; }
+  .summary-item-value { font-size: 14px; }
+}
+
+.time-hyphen {
+  margin-left: 2px;
+  margin-right: 1px;
+}
+
+.day-time.paid-leave {
+  position: relative;
+  top: 5px;
+}
+
+.data-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.data-buttons button {
+  flex: 1;
+  font: inherit;
+  color: inherit;
+  background: #EAECE4;
+  border: 1px solid #E2DED3;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <header class="header">
+    <h1>お勤めごくろう帳</h1>
+    <div class="subtitle">OTSUTOME GOKUROTYO</div>
+  </header>
+
+  <section class="summary">
+    <div class="summary-main-label">月間勤務時間</div>
+    <div class="summary-main-value" id="totalHours">0時間00分</div>
+
+    <div class="summary-bottom">
+      <div class="summary-item">
+        <div class="summary-item-label">総支給額</div>
+        <div class="summary-item-value" id="totalPay">0円</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-item-label">有給</div>
+        <div class="summary-item-value" id="totalLeave">0日</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-item-label">交通費</div>
+        <div class="summary-item-value" id="totalTransport">0円</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="month-nav">
+    <button class="nav-btn" id="prev">前月</button>
+    <strong class="month-title" id="monthTitle"></strong>
+    <button class="nav-btn" id="next">翌月</button>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="separator"></div>
+
+  <div class="setting-title">勤務時間の設定</div>
+
+  <div class="tabs">
+    <button class="tab active" data-period="午前">午前</button>
+    <button class="tab" data-period="午後">午後</button>
+  </div>
+
+  <div id="timeArea"></div>
+
+  <div class="action-buttons">
+    <button class="leave-btn" id="leaveButton">有給</button>
+    <div class="clear-area">
+      <button class="clear-btn" id="clear">この時間帯をクリア</button>
+    </div>
+  </div>
+
+  <details class="settings">
+    <summary>給与・交通費の設定</summary>
+
+<div class="settings-content">
+
+  <div class="setting-row">
+    <label for="hourlyWage">時給</label>
+    <div class="setting-input-area">
+      <input class="setting-input" id="hourlyWage"
+        type="number" min="0" inputmode="numeric">
+      <span class="setting-unit">円</span>
+    </div>
+  </div>
+
+  <div class="setting-row">
+    <label for="transportFee">交通費（1日）</label>
+    <div class="setting-input-area">
+      <input class="setting-input" id="transportFee"
+        type="number" min="0" inputmode="numeric">
+      <span class="setting-unit">円</span>
+    </div>
+  </div>
+
+  <div class="setting-row leave-wage-row">
+    <div class="leave-label">
+      <label for="leaveWage">有給単価（1日）</label>
+      <div class="setting-note">自動計算（手入力可）</div>
+    </div>
+    <div class="setting-input-area">
+      <input class="setting-input" id="leaveWage"
+        type="number" min="0" step="1" inputmode="numeric">
+      <span class="setting-unit">円</span>
+    </div>
+  </div>
+
+</div>
+
+    </div>
+  </details>
+
+</div>
+
+<script>
+const STORAGE_KEY = "workScheduleRecords";
+const SETTINGS_KEY = "workSchedulePaySettings";
+
+let records = {};
+
+let paySettings = {
+  hourlyWage: 1350,
+  transportFee: 900
+};
+
+try {
+  records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+} catch(e) {
+  records = {};
+}
+
+try {
+  const savedSettings = JSON.parse(
+    localStorage.getItem(SETTINGS_KEY)
+  );
+
+  if (savedSettings) {
+    paySettings = {
+      ...paySettings,
+      hourlyWage: savedSettings.hourlyWage ?? 1350,
+      transportFee: savedSettings.transportFee ?? 900
+    };
+  }
+} catch(e) {}
+
+let year = 2026;
+let month = 11;
+let selected = "2026-12-14";
+let period = "午前";
+
+const blank = {
+  amS: "",
+  amE: "",
+  pmS: "",
+  pmE: "",
+  paidLeave: false
+};
+
+const pad = n => String(n).padStart(2, "0");
+
+const key = (y, m, d) =>
+  `${y}-${pad(m + 1)}-${pad(d)}`;
+
+function currentRecord() {
+  return records[selected] || { ...blank };
+}
+
+function ensureRecord() {
+  if (!records[selected]) {
+    records[selected] = { ...blank };
+  }
+  if (records[selected].paidLeave === undefined) {
+    records[selected].paidLeave = false;
+  }
+  return records[selected];
+}
+
+function fields() {
+  return period === "午前"
+    ? { start: "amS", end: "amE" }
+    : { start: "pmS", end: "pmE" };
+}
+
+function minutes(t) {
+  if (!t) return 0;
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function formatTime(t) {
+  if (!t) return "";
+  return `${Number(t.slice(0, 2))}${t.slice(3) === "30" ? ":30" : ""}`;
+}
+
+function duration(s, e) {
+  if (!s || !e || minutes(e) <= minutes(s)) return 0;
+  return minutes(e) - minutes(s);
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch(e) {
+    console.log("保存できませんでした", e);
+  }
+}
+
+function saveSettings() {
+  paySettings.hourlyWage =
+    Number(document.getElementById("hourlyWage").value) || 0;
+
+  paySettings.transportFee =
+    Number(document.getElementById("transportFee").value) || 0;
+
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(paySettings));
+  } catch(e) {}
+
+  updateSummary();
+}
+
+/* 日付処理 */
+
+function dateFromKey(k) {
+  const [y, m, d] = k.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function dateKey(date) {
+  return key(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  );
+}
+
+function calculateLeaveWage(leaveDateKey, cache = {}) {
+  if (cache[leaveDateKey] !== undefined) {
+    return cache[leaveDateKey];
+  }
+
+  const savedWage = records[leaveDateKey]?.paidLeaveWage;
+
+  if (savedWage !== undefined && savedWage !== null && savedWage !== "") {
+    cache[leaveDateKey] = Number(savedWage);
+    return cache[leaveDateKey];
+  }
+
+  // 有給取得日
+  const leaveDate = dateFromKey(leaveDateKey);
+
+  // 月末締めの場合の直前の賃金締切日
+
+  // 有給取得日の前月末を締切日とする
+  const cutoffDate = new Date(
+    leaveDate.getFullYear(),
+    leaveDate.getMonth(),
+    0
+  );
+
+  // 締切日以前3か月間
+  const startDate = new Date(
+    cutoffDate.getFullYear(),
+    cutoffDate.getMonth() - 2,
+    1
+  );
+
+  const endDate = cutoffDate;
+
+  let totalWages = 0;
+  let workDays = 0;
+
+  const day = new Date(startDate);
+
+  while (day <= endDate) {
+    const k = dateKey(day);
+    const r = records[k];
+
+    if (r) {
+      if (r.paidLeave) {
+        // 過去に取得した有給の賃金も賃金総額に含める
+        totalWages += calculateLeaveWage(k, cache);
+      } else {
+        const dailyMinutes =
+          duration(r.amS, r.amE) +
+          duration(r.pmS, r.pmE);
+
+        if (dailyMinutes > 0) {
+          workDays++;
+
+          totalWages +=
+            dailyMinutes / 60 * paySettings.hourlyWage;
+
+          totalWages += paySettings.transportFee;
+        }
+      }
+    }
+
+    day.setDate(day.getDate() + 1);
+  }
+
+  const calendarDays =
+    Math.round((endDate - startDate) / 86400000) + 1;
+
+  if (calendarDays <= 0 || totalWages <= 0) {
+    cache[leaveDateKey] = 0;
+    return 0;
+  }
+
+  // 原則の平均賃金
+  const ordinaryAverage =
+    totalWages / calendarDays;
+
+  // 時給制の最低保障額
+  const minimumGuarantee = workDays > 0
+    ? totalWages / workDays * 0.6
+    : 0;
+
+  // 高い方を採用
+  const result = Math.ceil(
+    Math.max(ordinaryAverage, minimumGuarantee)
+  );
+
+  cache[leaveDateKey] = result;
+
+  return result;
+}
+
+      
+function updateLeaveWageInput() {
+  const input = document.getElementById("leaveWage");
+  const r = records[selected];
+
+  const savedWage = r?.paidLeaveWage;
+
+  if (savedWage !== undefined && savedWage !== null && savedWage !== "") {
+    input.value = savedWage;
+  } else {
+    input.value = calculateLeaveWage(selected, {});
+  }
+}
+
+function formatHours(n) {
+  const h = Math.floor(n / 60);
+  const m = n % 60;
+  return `${h}時間${String(m).padStart(2, "0")}分`;
+}
+
+function yen(n) {
+  return Math.round(n).toLocaleString("ja-JP") + "円";
+}
+
+function updateSummary() {
+  let totalMinutes = 0;
+  let leaveCount = 0;
+  let workDays = 0;
+  let leavePay = 0;
+
+  const leaveWageCache = {};
+
+  Object.entries(records).forEach(([k, r]) => {
+    if (!k.startsWith(`${year}-${pad(month + 1)}-`)) return;
+
+    if (r.paidLeave) {
+      leaveCount++;
+      leavePay += calculateLeaveWage(k, leaveWageCache);
+      return;
+    }
+
+    const dailyMinutes =
+      duration(r.amS, r.amE) +
+      duration(r.pmS, r.pmE);
+
+    totalMinutes += dailyMinutes;
+
+    if (dailyMinutes > 0) {
+      workDays++;
+    }
+  });
+
+  const hourlyPay =
+    totalMinutes / 60 * paySettings.hourlyWage;
+
+  const transportPay =
+    workDays * paySettings.transportFee;
+
+  const grossPay =
+    hourlyPay + leavePay + transportPay;
+
+  document.getElementById("totalHours").textContent =
+    formatHours(totalMinutes);
+
+  document.getElementById("totalPay").textContent =
+    yen(grossPay);
+
+  document.getElementById("totalLeave").textContent =
+    leaveCount + "日";
+
+  document.getElementById("totalTransport").textContent =
+    yen(transportPay);
+}
+
+function renderCalendar() {
+  const calendar = document.getElementById("calendar");
+  calendar.innerHTML = "";
+
+  ["月", "火", "水", "木", "金", "土"].forEach(w => {
+    const el = document.createElement("div");
+    el.className = "weekday";
+    el.textContent = w;
+    calendar.appendChild(el);
+  });
+
+  document.getElementById("monthTitle").textContent =
+    `${year}年 ${month + 1}月`;
+
+  const first = new Date(year, month, 1).getDay();
+  const offset = first === 0 ? 0 : first - 1;
+
+  for (let i = 0; i < offset; i++) {
+    const empty = document.createElement("div");
+    empty.className = "day empty";
+    calendar.appendChild(empty);
+  }
+
+  const last = new Date(year, month + 1, 0).getDate();
+
+  for (let d = 1; d <= last; d++) {
+    if (new Date(year, month, d).getDay() === 0) continue;
+
+    const k = key(year, month, d);
+    const r = records[k] || blank;
+
+    const cell = document.createElement("button");
+    cell.className = "day";
+
+    if (selected === k) cell.classList.add("selected");
+    if (r.paidLeave) cell.classList.add("leave");
+
+    const number = document.createElement("div");
+    number.className = "day-number";
+    number.textContent = d;
+
+if (r.paidLeave) {
+  const am = document.createElement("div");
+  am.className = "day-time paid-leave";
+  am.textContent = "有給";
+  cell.append(number, am);
+} else {
+  const times = [];
+
+  if (r.amS && r.amE) {
+    times.push(
+      `${formatTime(r.amS)}-${formatTime(r.amE)}`
+    );
+  }
+
+  if (r.pmS && r.pmE) {
+    times.push(
+      `${formatTime(r.pmS)}-${formatTime(r.pmE)}`
+    );
+  }
+
+  cell.append(number);
+
+times.forEach(time => {
+  const el = document.createElement("div");
+  el.className = "day-time";
+
+  const parts = time.split("-");
+
+  const left = document.createElement("span");
+  left.textContent = parts[0];
+
+  const hyphen = document.createElement("span");
+  hyphen.className = "time-hyphen";
+  hyphen.textContent = "-";
+
+  const right = document.createElement("span");
+  right.textContent = parts[1];
+
+  el.append(left, hyphen, right);
+  cell.appendChild(el);
+});
+
+}
+
+  cell.addEventListener("click", () => {
+  selected = k;
+  period = "午前";
+  render();
+
+  requestAnimationFrame(() => {
+
+    document.querySelector(".month-nav").scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+});
+  });
+});
+
+    calendar.appendChild(cell);
+  }
+}
+
+function renderTabs() {
+  const isLeave = !!currentRecord().paidLeave;
+
+  document.querySelectorAll(".tab").forEach(b => {
+    b.classList.toggle(
+      "active",
+      b.dataset.period === period
+    );
+    b.disabled = isLeave;
+  });
+}
+
+function renderButtons() {
+  const r = currentRecord();
+  const f = fields();
+  const isLeave = !!r.paidLeave;
+
+  const starts = period === "午前"
+    ? ["09:00", "09:30", "11:00"]
+    : ["14:00", "15:00", "16:00"];
+
+  const ends = period === "午前"
+    ? ["11:00", "12:00", "13:00"]
+    : ["15:00", "16:00", "17:00"];
+
+  const startArea = document.getElementById("timeArea");
+  startArea.innerHTML = "";
+
+  const startSection = document.createElement("div");
+  startSection.className = "time-section";
+
+  const startLabel = document.createElement("div");
+  startLabel.className = "section-label";
+  startLabel.textContent = "開始時刻";
+
+  const startGrid = document.createElement("div");
+  startGrid.className = "time-grid";
+
+  starts.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "time-btn" +
+      (r[f.start] === t ? " active" : "");
+    b.textContent = formatTime(t);
+    b.disabled = isLeave;
+
+    b.addEventListener("click", () => {
+      if (b.disabled) return;
+      chooseStart(t);
+    });
+
+    startGrid.appendChild(b);
+  });
+
+  startSection.append(startLabel, startGrid);
+
+  const endSection = document.createElement("div");
+  endSection.className = "time-section";
+
+  const endLabel = document.createElement("div");
+  endLabel.className = "section-label";
+  endLabel.textContent = "終了時刻";
+
+  const endGrid = document.createElement("div");
+  endGrid.className = "time-grid";
+
+  ends.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "time-btn" +
+      (r[f.end] === t ? " active" : "");
+    b.textContent = formatTime(t);
+
+    b.disabled = isLeave || (
+      !!r[f.start] &&
+      minutes(t) <= minutes(r[f.start])
+    );
+
+    b.addEventListener("click", () => {
+  if (b.disabled) return;
+
+  update(f.end, t);
+
+  if (period === "午前") {
+    period = "午後";
+    render();
+  } else {
+    const currentDate = dateFromKey(selected);
+    currentDate.setDate(currentDate.getDate() + 1);
+
+    // 日曜日なら月曜日へ進む
+    if (currentDate.getDay() === 0) {
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    selected = dateKey(currentDate);
+
+    // 表示する年月も更新する
+    year = currentDate.getFullYear();
+    month = currentDate.getMonth();
+
+    period = "午前";
+    render();
+
+    requestAnimationFrame(() => {
+      document.querySelector(".month-nav").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+  }
+});
+
+    endGrid.appendChild(b);
+  });
+
+  endSection.append(endLabel, endGrid);
+  startArea.append(startSection, endSection);
+}
+
+function chooseStart(t) {
+  const r = ensureRecord();
+  if (r.paidLeave) return;
+
+  const f = fields();
+  r[f.start] = t;
+
+  if (r[f.end] && minutes(r[f.end]) <= minutes(t)) {
+    r[f.end] = "";
+  }
+
+  save();
+  render();
+}
+
+function update(field, value) {
+  const r = ensureRecord();
+  if (r.paidLeave) return;
+  r[field] = value;
+  save();
+  render();
+}
+
+function togglePaidLeave() {
+  const r = ensureRecord();
+
+  if (r.paidLeave) {
+    r.paidLeave = false;
+  } else {
+    r.paidLeave = true;
+    r.amS = "";
+    r.amE = "";
+    r.pmS = "";
+    r.pmE = "";
+  }
+
+  save();
+  render();
+}
+
+function clearCurrentPeriod() {
+  const r = ensureRecord();
+  const f = fields();
+
+  if (r.paidLeave) return;
+
+  r[f.start] = "";
+  r[f.end] = "";
+
+  save();
+  render();
+}
+
+function render() {
+  document.getElementById("monthTitle").textContent =
+    `${year}年 ${month + 1}月`;
+
+  updateSummary();
+  updateLeaveWageInput();
+  renderCalendar();
+  renderTabs();
+  renderButtons();
+
+  const r = currentRecord();
+  const leaveButton = document.getElementById("leaveButton");
+
+  leaveButton.classList.toggle("active", !!r.paidLeave);
+  leaveButton.textContent = r.paidLeave ? "有給解除" : "有給";
+
+  document.getElementById("clear").disabled = !!r.paidLeave;
+}
+
+function moveMonth(amount) {
+  const d = new Date(year, month + amount, 1);
+  year = d.getFullYear();
+  month = d.getMonth();
+
+  let firstVisibleDay = 1;
+  if (new Date(year, month, 1).getDay() === 0) {
+    firstVisibleDay = 2;
+  }
+
+  selected = key(year, month, firstVisibleDay);
+  period = "午前";
+  render();
+}
+
+document.getElementById("prev").addEventListener("click", () => {
+  moveMonth(-1);
+
+  requestAnimationFrame(() => {
+    document.querySelector(".summary").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+});
+
+document.getElementById("next").addEventListener("click", () => {
+  moveMonth(1);
+
+  requestAnimationFrame(() => {
+    document.querySelector(".summary").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+});
+
+document.querySelectorAll(".tab").forEach(b => {
+  b.addEventListener("click", () => {
+    if (currentRecord().paidLeave) return;
+    period = b.dataset.period;
+    render();
+  });
+});
+
+document.getElementById("clear").addEventListener(
+  "click",
+  clearCurrentPeriod
+);
+
+document.getElementById("leaveButton").addEventListener(
+  "click",
+  togglePaidLeave
+);
+
+document.getElementById("hourlyWage").value =
+  paySettings.hourlyWage;
+
+document.getElementById("transportFee").value =
+  paySettings.transportFee;
+
+[
+  "hourlyWage",
+  "transportFee"
+].forEach(id => {
+  document.getElementById(id).addEventListener(
+    "input",
+    saveSettings
+  );
+});
+
+document.getElementById("leaveWage").addEventListener(
+  "change",
+  () => {
+    const r = ensureRecord();
+    const value = document.getElementById("leaveWage").value;
+
+    if (value === "") {
+      delete r.paidLeaveWage;
+    } else {
+      r.paidLeaveWage = Number(value);
+    }
+
+    save();
+    updateSummary();
+    updateLeaveWageInput();
+  }
+);
+
+render();
+</script>
+
+<div class="data-buttons">
+  <button onclick="exportData()">データを保存</button>
+  <button onclick="importData()">データを読込</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+
+<script>
+function exportData() {
+  const data = {
+    version: 1,
+    records: records,
+    paySettings: paySettings,
+    year: year,
+    month: month,
+    selected: selected,
+    period: period
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
+  );
+
+  const file = new File(
+    [blob],
+    "お勤めごくろう帳_バックアップ.json",
+    { type: "application/json" }
+  );
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({
+      files: [file],
+      title: "お勤めごくろう帳のバックアップ"
+    }).catch(error => {
+      if (error.name !== "AbortError") {
+        alert("保存できませんでした。");
+      }
+    });
+  } else {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+function importData() {
+  document.getElementById("importFile").click();
+}
+
+document.getElementById("importFile").addEventListener(
+  "change",
+  async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+      const data = JSON.parse(await file.text());
+
+      if (
+        !data.records ||
+        typeof data.records !== "object" ||
+        Array.isArray(data.records) ||
+        !data.paySettings ||
+        typeof data.paySettings !== "object" ||
+        !Number.isInteger(data.year) ||
+        !Number.isInteger(data.month) ||
+        data.month < 0 ||
+        data.month > 11 ||
+        !["午前", "午後"].includes(data.period) ||
+        typeof data.selected !== "string"
+      ) {
+        throw new Error("形式が正しくありません");
+      }
+
+      if (!confirm("現在のデータをバックアップの内容に置き換えますか？")) {
+        return;
+      }
+
+      records = data.records;
+
+      paySettings = {
+        hourlyWage: Number(data.paySettings.hourlyWage) || 0,
+        transportFee: Number(data.paySettings.transportFee) || 0
+      };
+
+      year = data.year;
+      month = data.month;
+      selected = data.selected;
+      period = data.period;
+
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(records)
+        );
+
+        localStorage.setItem(
+          SETTINGS_KEY,
+          JSON.stringify(paySettings)
+        );
+      } catch(e) {}
+
+      document.getElementById("hourlyWage").value =
+        paySettings.hourlyWage;
+
+      document.getElementById("transportFee").value =
+        paySettings.transportFee;
+
+      render();
+
+      alert("データを読み込みました。");
+
+    } catch(error) {
+      alert("バックアップファイルを読み込めませんでした。");
+    } finally {
+      event.target.value = "";
+    }
+  }
+);
+</script>
+
+</body>
+</html>
