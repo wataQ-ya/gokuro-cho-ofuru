@@ -1273,8 +1273,7 @@ function exportData() {
 
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     navigator.share({
-      files: [file],
-      title: "お勤めごくろう帳のバックアップ"
+      files: [file]
     }).catch(error => {
       if (error.name !== "AbortError") {
         alert("保存できませんでした。");
