@@ -1,0 +1,11 @@
+
+{
+  "name": "お勤めごくろう帳",
+  "short_name": "お勤め帳",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "lang": "ja"
+}
