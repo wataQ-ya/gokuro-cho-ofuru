@@ -551,16 +551,16 @@ padding-bottom: 0px;
   </div>
 
   <div class="setting-row leave-wage-row">
-    <div class="leave-label">
-      <label for="leaveWage">有給単価（1日）</label>
-      <div class="setting-note">自動計算（手入力可）</div>
-    </div>
-    <div class="setting-input-area">
-      <input class="setting-input" id="leaveWage"
-        type="number" min="0" step="1" inputmode="numeric">
-      <span class="setting-unit">円</span>
-    </div>
+  <div class="leave-label">
+    <label for="leaveWage">有給単価（1日）</label>
+    <div class="setting-note">自動計算</div>
   </div>
+  <div class="setting-input-area">
+    <input class="setting-input" id="leaveWage"
+      type="text" readonly>
+    <span class="setting-unit">円</span>
+  </div>
+</div>
 
 </div>
 
@@ -697,19 +697,10 @@ function calculateLeaveWage(leaveDateKey, cache = {}) {
     return cache[leaveDateKey];
   }
 
-  const savedWage = records[leaveDateKey]?.paidLeaveWage;
-
-  if (savedWage !== undefined && savedWage !== null && savedWage !== "") {
-    cache[leaveDateKey] = Number(savedWage);
-    return cache[leaveDateKey];
-  }
-
   // 有給取得日
   const leaveDate = dateFromKey(leaveDateKey);
 
   // 月末締めの場合の直前の賃金締切日
-
-  // 有給取得日の前月末を締切日とする
   const cutoffDate = new Date(
     leaveDate.getFullYear(),
     leaveDate.getMonth(),
@@ -735,11 +726,11 @@ function calculateLeaveWage(leaveDateKey, cache = {}) {
     const r = records[k];
 
     if (r) {
-  if (r.paidLeave) {
-    // 過去に取得した有給の賃金も賃金総額に含める
-    totalWages += calculateLeaveWage(k, cache);
-    workDays++;
-  } else {
+      if (r.paidLeave) {
+        // 過去に取得した有給の賃金も賃金総額に含める
+        totalWages += calculateLeaveWage(k, cache);
+        workDays++;
+      } else {
         const dailyMinutes =
           duration(r.amS, r.amE) +
           duration(r.pmS, r.pmE);
@@ -788,15 +779,8 @@ function calculateLeaveWage(leaveDateKey, cache = {}) {
       
 function updateLeaveWageInput() {
   const input = document.getElementById("leaveWage");
-  const r = records[selected];
 
-  const savedWage = r?.paidLeaveWage;
-
-  if (savedWage !== undefined && savedWage !== null && savedWage !== "") {
-    input.value = savedWage;
-  } else {
-    input.value = calculateLeaveWage(selected, {});
-  }
+  input.value = calculateLeaveWage(selected, {});
 }
 
 function formatHours(n) {
@@ -1223,23 +1207,7 @@ document.getElementById("transportFee").value =
   );
 });
 
-document.getElementById("leaveWage").addEventListener(
-  "change",
-  () => {
-    const r = ensureRecord();
-    const value = document.getElementById("leaveWage").value;
 
-    if (value === "") {
-      delete r.paidLeaveWage;
-    } else {
-      r.paidLeaveWage = Number(value);
-    }
-
-    save();
-    updateSummary();
-    updateLeaveWageInput();
-  }
-);
 
 render();
 </script>
