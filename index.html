@@ -734,10 +734,11 @@ function calculateLeaveWage(leaveDateKey, cache = {}) {
     const r = records[k];
 
     if (r) {
-      if (r.paidLeave) {
-        // 過去に取得した有給の賃金も賃金総額に含める
-        totalWages += calculateLeaveWage(k, cache);
-      } else {
+  if (r.paidLeave) {
+    // 過去に取得した有給の賃金も賃金総額に含める
+    totalWages += calculateLeaveWage(k, cache);
+    workDays++;
+  } else {
         const dailyMinutes =
           duration(r.amS, r.amE) +
           duration(r.pmS, r.pmE);
