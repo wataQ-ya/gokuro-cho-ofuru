@@ -603,8 +603,7 @@ try {
 const today = new Date();
 let year = today.getFullYear();
 let month = today.getMonth();
-let selected = dateKey(today);
-  console.log(year, month, selected);
+let selected = `${year}-${String(month + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 let period = "午前";
 
 const blank = {
