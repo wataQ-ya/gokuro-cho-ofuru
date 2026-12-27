@@ -1,7 +1,7 @@
 
 {
   "name": "お勤めごくろう帳",
-  "short_name": "お勤め帳",
+  "short_name": "ごくろう帳",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
