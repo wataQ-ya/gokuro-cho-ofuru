@@ -600,9 +600,10 @@ try {
   }
 } catch(e) {}
 
-let year = 2026;
-let month = 11;
-let selected = "2026-12-14";
+const today = new Date();
+let year = today.getFullYear();
+let month = today.getMonth();
+let selected = dateKey(today);
 let period = "午前";
 
 const blank = {
