@@ -1075,6 +1075,7 @@ const ends = period === "午前"
   if (period === "午前") {
     period = "午後";
     render();
+      scrollToCalendar();
   } else {
     const currentDate = dateFromKey(selected);
     currentDate.setDate(currentDate.getDate() + 1);
@@ -1117,6 +1118,7 @@ function chooseStart(t) {
 
   save();
   render();
+  scrollToCalendar();
 }
 
 function update(field, value) {
