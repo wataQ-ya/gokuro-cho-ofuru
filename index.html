@@ -913,9 +913,15 @@ if (r.paidLeave) {
     );
   }
 
-  if (r.pmS && r.pmE) {
+    if (r.pmS && r.pmE) {
     times.push(
       `${formatTime(r.pmS)}-${formatTime(r.pmE)}`
+    );
+  }
+
+  if (r.nightS && r.nightE) {
+    times.push(
+      `${formatTime(r.nightS)}-${formatTime(r.nightE)}`
     );
   }
 
