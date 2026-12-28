@@ -590,15 +590,13 @@ padding-bottom: 0px;
 <script>
 const STORAGE_KEY = "workScheduleRecords";
 const SETTINGS_KEY = "workSchedulePaySettings";
-const MONTHLY_TRANSPORT_KEY = "workScheduleMonthlyTransportFees";
+
 let records = {};
 
 let paySettings = {
   hourlyWage: 1350,
-  transportFee: 0
+  transportFee: 900
 };
-    
-let monthlyTransportFees = {};
 
 try {
   records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
@@ -615,18 +613,11 @@ try {
     paySettings = {
       ...paySettings,
       hourlyWage: savedSettings.hourlyWage ?? 1350,
-      transportFee: 0
+      transportFee: savedSettings.transportFee ?? 900
     };
   }
 } catch(e) {}
-try {
-  monthlyTransportFees = JSON.parse(
-    localStorage.getItem(MONTHLY_TRANSPORT_KEY)
-  ) || {};
-} catch(e) {
-  monthlyTransportFees = {};
-}
-    
+
 const today = new Date();
 let year = today.getFullYear();
 let month = today.getMonth();
@@ -702,48 +693,16 @@ function saveSettings() {
   paySettings.hourlyWage =
     Number(document.getElementById("hourlyWage").value) || 0;
 
-  const monthKey = `${year}-${pad(month + 1)}`;
-
-  monthlyTransportFees[monthKey] =
+  paySettings.transportFee =
     Number(document.getElementById("transportFee").value) || 0;
-
-  paySettings.transportFee = 0;
 
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(paySettings));
-
-    localStorage.setItem(
-      MONTHLY_TRANSPORT_KEY,
-      JSON.stringify(monthlyTransportFees)
-    );
   } catch(e) {}
 
   updateSummary();
 }
-function getMonthlyTransportFee(monthKey) {
-  if (monthlyTransportFees[monthKey] !== undefined) {
-    return monthlyTransportFees[monthKey];
-  }
 
-  const previousMonths = Object.keys(monthlyTransportFees)
-    .filter(key => key < monthKey)
-    .sort();
-
-  const fee = previousMonths.length > 0
-    ? monthlyTransportFees[previousMonths[previousMonths.length - 1]]
-    : 0;
-
-  monthlyTransportFees[monthKey] = fee;
-
-  try {
-    localStorage.setItem(
-      MONTHLY_TRANSPORT_KEY,
-      JSON.stringify(monthlyTransportFees)
-    );
-  } catch(e) {}
-
-  return fee;
-}
 /* 日付処理 */
 
 function dateFromKey(k) {
@@ -818,7 +777,7 @@ function calculateLeaveWage(leaveDateKey, cache = {}) {
           totalWages +=
             dailyMinutes / 60 * paySettings.hourlyWage;
 
-          totalWages += getMonthlyTransportFee(k.slice(0, 7));
+          totalWages += paySettings.transportFee;
         }
       }
     }
@@ -902,10 +861,8 @@ function updateSummary() {
   const hourlyPay =
     totalMinutes / 60 * paySettings.hourlyWage;
 
-    const monthKey = `${year}-${pad(month + 1)}`;
-
   const transportPay =
-    workDays * getMonthlyTransportFee(monthKey);
+    workDays * paySettings.transportFee;
 
   const grossPay =
     hourlyPay + leavePay + transportPay;
@@ -1221,8 +1178,6 @@ function render() {
 
   updateSummary();
   updateLeaveWageInput();
-      document.getElementById("transportFee").value =
-    getMonthlyTransportFee(`${year}-${pad(month + 1)}`);
   renderCalendar();
   renderTabs();
   renderButtons();
@@ -1325,7 +1280,6 @@ function exportData() {
     version: 1,
     records: records,
     paySettings: paySettings,
-    monthlyTransportFees: monthlyTransportFees,
     year: year,
     month: month,
     selected: selected,
@@ -1401,7 +1355,6 @@ document.getElementById("importFile").addEventListener(
         hourlyWage: Number(data.paySettings.hourlyWage) || 0,
         transportFee: Number(data.paySettings.transportFee) || 0
       };
-          monthlyTransportFees = data.monthlyTransportFees || {};
 
       year = data.year;
       month = data.month;
@@ -1417,10 +1370,6 @@ document.getElementById("importFile").addEventListener(
         localStorage.setItem(
           SETTINGS_KEY,
           JSON.stringify(paySettings)
-        );
-                  localStorage.setItem(
-          MONTHLY_TRANSPORT_KEY,
-          JSON.stringify(monthlyTransportFees)
         );
       } catch(e) {}
 
