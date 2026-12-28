@@ -990,12 +990,18 @@ const parts = time.text.split("-");
 function renderTabs() {
   const isLeave = !!currentRecord().paidLeave;
 
+   const dayOfWeek = dateFromKey(selected).getDay();
+  const noNight = [1, 4, 6].includes(dayOfWeek);
+
   document.querySelectorAll(".tab").forEach(b => {
     b.classList.toggle(
       "active",
       b.dataset.period === period
     );
-    b.disabled = isLeave;
+
+    b.disabled = isLeave || (
+      b.dataset.period === "夜" && noNight
+    );
   });
 }
 
