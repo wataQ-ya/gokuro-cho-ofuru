@@ -929,23 +929,23 @@ if (r.paidLeave) {
 } else {
   const times = [];
 
-  if (r.amS && r.amE) {
+  if (r.amS) {
     times.push({
-      text: `${formatTime(r.amS)}-${formatTime(r.amE)}`,
+      text: `${formatTime(r.amS)}${r.amE ? "-" + formatTime(r.amE) : ""}`,
       night: false
     });
   }
 
-     if (r.pmS && r.pmE) {
+      if (r.pmS) {
     times.push({
-      text: `${formatTime(r.pmS)}-${formatTime(r.pmE)}`,
+      text: `${formatTime(r.pmS)}${r.pmE ? "-" + formatTime(r.pmE) : ""}`,
       night: false
     });
   }
 
-    if (r.nightS && r.nightE) {
+    if (r.nightS) {
     times.push({
-      text: `${r.nightS.slice(0, 2)}-${r.nightE.slice(0, 2)}`,
+      text: `${r.nightS.slice(0, 2)}${r.nightE ? "-" + r.nightE.slice(0, 2) : ""}`,
       night: false
     });
   }
