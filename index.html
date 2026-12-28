@@ -914,10 +914,11 @@ if (r.paidLeave) {
     });
   }
 
-    if (r.pmS && r.pmE) {
-    times.push(
-      `${formatTime(r.pmS)}-${formatTime(r.pmE)}`
-    );
+     if (r.pmS && r.pmE) {
+    times.push({
+      text: `${formatTime(r.pmS)}-${formatTime(r.pmE)}`,
+      night: false
+    });
   }
 
    if (r.nightS && r.nightE) {
@@ -935,8 +936,9 @@ if (r.paidLeave) {
 times.forEach(time => {
   const el = document.createElement("div");
   el.className = "day-time";
+    if (time.night) el.classList.add("night-time");
 
-  const parts = time.split("-");
+const parts = time.text.split("-");
 
   const left = document.createElement("span");
   left.textContent = parts[0];
