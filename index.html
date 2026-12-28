@@ -715,6 +715,15 @@ function dateKey(date) {
   );
 }
 
+function scrollToCalendar() {
+  requestAnimationFrame(() => {
+    document.querySelector(".month-nav").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+}
+
 function calculateLeaveWage(leaveDateKey, cache = {}) {
   if (cache[leaveDateKey] !== undefined) {
     return cache[leaveDateKey];
