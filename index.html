@@ -1347,6 +1347,10 @@ function matchButtonHeights() {
 
   document.querySelector(".leave-btn").style.height = height + "px";
   document.querySelector(".clear-btn").style.height = height + "px";
+
+  document.querySelectorAll(".tab").forEach(button => {
+    button.style.height = height + "px";
+  });
 }
 
 window.addEventListener("load", matchButtonHeights);
