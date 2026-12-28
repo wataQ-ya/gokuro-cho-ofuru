@@ -908,9 +908,10 @@ if (r.paidLeave) {
   const times = [];
 
   if (r.amS && r.amE) {
-    times.push(
-      `${formatTime(r.amS)}-${formatTime(r.amE)}`
-    );
+    times.push({
+      text: `${formatTime(r.amS)}-${formatTime(r.amE)}`,
+      night: false
+    });
   }
 
     if (r.pmS && r.pmE) {
