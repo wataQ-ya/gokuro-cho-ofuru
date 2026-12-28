@@ -967,13 +967,17 @@ function renderButtons() {
   const f = fields();
   const isLeave = !!r.paidLeave;
 
-  const starts = period === "午前"
-    ? ["09:00", "09:30", "11:00"]
-    : ["14:00", "15:00", "16:00"];
+const starts = period === "午前"
+  ? ["09:00", "09:30", "11:00"]
+  : period === "午後"
+  ? ["14:00", "15:00", "16:00"]
+  : ["18:30", "19:30"];
 
-  const ends = period === "午前"
-    ? ["11:00", "12:00", "13:00"]
-    : ["15:00", "16:00", "17:00"];
+const ends = period === "午前"
+  ? ["11:00", "12:00", "13:00"]
+  : period === "午後"
+  ? ["15:00", "16:00", "17:00"]
+  : ["19:30", "20:30"];
 
   const startArea = document.getElementById("timeArea");
   startArea.innerHTML = "";
