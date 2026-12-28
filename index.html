@@ -590,13 +590,15 @@ padding-bottom: 0px;
 <script>
 const STORAGE_KEY = "workScheduleRecords";
 const SETTINGS_KEY = "workSchedulePaySettings";
-
+const MONTHLY_TRANSPORT_KEY = "workScheduleMonthlyTransportFees";
 let records = {};
 
 let paySettings = {
   hourlyWage: 1350,
   transportFee: 900
 };
+    
+let monthlyTransportFees = {};
 
 try {
   records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
