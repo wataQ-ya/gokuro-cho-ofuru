@@ -299,7 +299,7 @@ button {
 
 .leave-btn {
   width: 104px;
-  height: 32px;
+  height: 34px;
   padding: 0 10px;
   display: flex;
   align-items: center;
@@ -326,7 +326,7 @@ button {
 }
 
 .clear-btn {
-  height: 32px;
+  height: 34px;
   padding: 0 12px;
   display: flex;
   align-items: center;
@@ -525,7 +525,7 @@ padding-bottom: 0px;
   <div class="action-buttons">
     <button class="leave-btn" id="leaveButton">有給</button>
     <div class="clear-area">
-      <button class="clear-btn" id="clear">この時間帯をクリア</button>
+      <button class="clear-btn" id="clear">クリア</button>
     </div>
   </div>
 
@@ -555,7 +555,7 @@ padding-bottom: 0px;
   <div class="setting-row leave-wage-row">
   <div class="leave-label">
     <label for="leaveWage">有給単価（1日）</label>
-    <div class="setting-note">自動計算</div>
+    <div class="setting-note">直近3ヶ月の勤務実績から算出</div>
   </div>
   <div class="setting-input-area">
     <input class="setting-input" id="leaveWage"
@@ -1108,12 +1108,13 @@ function togglePaidLeave() {
 
 function clearCurrentPeriod() {
   const r = ensureRecord();
-  const f = fields();
 
   if (r.paidLeave) return;
 
-  r[f.start] = "";
-  r[f.end] = "";
+  r.amS = "";
+  r.amE = "";
+  r.pmS = "";
+  r.pmE = "";
 
   save();
   render();
