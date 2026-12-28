@@ -192,6 +192,10 @@ button {
   color: #55594F;
 }
 
+.day.three-times .day-time {
+  font-size: 8px;
+}
+
 .day-time.night-time {
   color: #B23B32;
 }
@@ -931,9 +935,9 @@ if (r.paidLeave) {
       night: false
     });
   }
-
+  if (times.length === 3) cell.classList.add("three-times");
   cell.append(number);
-
+  
 times.forEach(time => {
   const el = document.createElement("div");
   el.className = "day-time";
