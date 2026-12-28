@@ -638,9 +638,15 @@ function ensureRecord() {
 }
 
 function fields() {
-  return period === "午前"
-    ? { start: "amS", end: "amE" }
-    : { start: "pmS", end: "pmE" };
+  if (period === "午前") {
+    return { start: "amS", end: "amE" };
+  }
+
+  if (period === "午後") {
+    return { start: "pmS", end: "pmE" };
+  }
+
+  return { start: "nightS", end: "nightE" };
 }
 
 function minutes(t) {
