@@ -977,13 +977,7 @@ const parts = time.text.split("-");
   period = "午前";
   render();
 
-  requestAnimationFrame(() => {
-
-    document.querySelector(".month-nav").scrollIntoView({
-  behavior: "smooth",
-  block: "start"
-});
-  });
+    scrollToCalendar();
 });
 
     calendar.appendChild(cell);
@@ -1096,12 +1090,7 @@ const ends = period === "午前"
     period = "午前";
     render();
 
-    requestAnimationFrame(() => {
-      document.querySelector(".month-nav").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
+    scrollToCalendar();
   }
 });
 
@@ -1152,6 +1141,7 @@ function togglePaidLeave() {
 
   save();
   render();
+  scrollToCalendar();
 }
 
 function clearCurrentPeriod() {
@@ -1168,6 +1158,7 @@ function clearCurrentPeriod() {
 
   save();
   render();
+  scrollToCalendar();
 }
 
 function render() {
@@ -1231,6 +1222,7 @@ document.querySelectorAll(".tab").forEach(b => {
     if (currentRecord().paidLeave) return;
     period = b.dataset.period;
     render();
+    scrollToCalendar();
   });
 });
 
