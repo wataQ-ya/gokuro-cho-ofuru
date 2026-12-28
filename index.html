@@ -820,9 +820,10 @@ function updateSummary() {
       return;
     }
 
-    const dailyMinutes =
+        const dailyMinutes =
       duration(r.amS, r.amE) +
-      duration(r.pmS, r.pmE);
+      duration(r.pmS, r.pmE) +
+      duration(r.nightS, r.nightE);
 
     totalMinutes += dailyMinutes;
 
