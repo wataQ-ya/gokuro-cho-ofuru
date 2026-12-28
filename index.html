@@ -1313,7 +1313,7 @@ document.getElementById("importFile").addEventListener(
         !Number.isInteger(data.month) ||
         data.month < 0 ||
         data.month > 11 ||
-        !["午前", "午後"].includes(data.period) ||
+                !["午前", "午後", "夜"].includes(data.period) ||
         typeof data.selected !== "string"
       ) {
         throw new Error("形式が正しくありません");
