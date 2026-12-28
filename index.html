@@ -1339,6 +1339,18 @@ document.getElementById("importFile").addEventListener(
     }
   }
 );
+function matchButtonHeights() {
+  const timeButton = document.querySelector(".time-btn");
+  if (!timeButton) return;
+
+  const height = timeButton.getBoundingClientRect().height;
+
+  document.querySelector(".leave-btn").style.height = height + "px";
+  document.querySelector(".clear-btn").style.height = height + "px";
+}
+
+window.addEventListener("load", matchButtonHeights);
+window.addEventListener("resize", matchButtonHeights);
 </script>
 <script>
 if ("serviceWorker" in navigator) {
