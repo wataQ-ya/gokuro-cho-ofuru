@@ -1325,6 +1325,7 @@ function exportData() {
     version: 1,
     records: records,
     paySettings: paySettings,
+    monthlyTransportFees: monthlyTransportFees,
     year: year,
     month: month,
     selected: selected,
@@ -1400,6 +1401,7 @@ document.getElementById("importFile").addEventListener(
         hourlyWage: Number(data.paySettings.hourlyWage) || 0,
         transportFee: Number(data.paySettings.transportFee) || 0
       };
+          monthlyTransportFees = data.monthlyTransportFees || {};
 
       year = data.year;
       month = data.month;
@@ -1415,6 +1417,10 @@ document.getElementById("importFile").addEventListener(
         localStorage.setItem(
           SETTINGS_KEY,
           JSON.stringify(paySettings)
+        );
+                  localStorage.setItem(
+          MONTHLY_TRANSPORT_KEY,
+          JSON.stringify(monthlyTransportFees)
         );
       } catch(e) {}
 
