@@ -1039,7 +1039,7 @@ const ends = period === "午前"
     const b = document.createElement("button");
     b.className = "time-btn" +
       (r[f.start] === t ? " active" : "");
-    b.textContent = formatTime(t);
+    b.textContent = t;
     b.disabled = isLeave;
 
     b.addEventListener("click", () => {
@@ -1066,7 +1066,7 @@ const ends = period === "午前"
     const b = document.createElement("button");
     b.className = "time-btn" +
       (r[f.end] === t ? " active" : "");
-    b.textContent = formatTime(t);
+    b.textContent = t;
 
     b.disabled = isLeave || (
       !!r[f.start] &&
