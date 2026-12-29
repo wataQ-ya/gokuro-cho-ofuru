@@ -1039,7 +1039,7 @@ const ends = period === "午前"
     const b = document.createElement("button");
     b.className = "time-btn" +
       (r[f.start] === t ? " active" : "");
-    b.textContent = t;
+    b.textContent = `${Number(t.slice(0, 2))}:${t.slice(3)}`;
     b.disabled = isLeave;
 
     b.addEventListener("click", () => {
@@ -1066,7 +1066,7 @@ const ends = period === "午前"
     const b = document.createElement("button");
     b.className = "time-btn" +
       (r[f.end] === t ? " active" : "");
-    b.textContent = t;
+    b.textContent = `${Number(t.slice(0, 2))}:${t.slice(3)}`;
 
     b.disabled = isLeave || (
       !!r[f.start] &&
