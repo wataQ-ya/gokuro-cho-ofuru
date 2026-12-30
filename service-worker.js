@@ -1,10 +1,13 @@
 
-const CACHE_NAME = "otsutome-gokurocho-v1";
+const CACHE_NAME = "otsutome-gokurocho-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-180.png",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
